@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e "hub[dev]"
+      - run: pytest hub -q
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: app
+      - run: npm run build
+        working-directory: app
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli core install arduino:avr
+          arduino-cli lib install ArduinoJson Crypto MFRC522 "DHT sensor library" "Adafruit Unified Sensor"
+          arduino-cli compile --fqbn arduino:avr:mega --build-property build.extra_flags=-DSERIAL_RX_BUFFER_SIZE=256 firmware/homie

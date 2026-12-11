@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Homie
+Comment=Open the house screen full screen
+Exec=sh -c "sh $HOME/Homie-Smart-Home/deploy/kiosk/kiosk.sh"
+Icon=homie
+Terminal=false
+Categories=Utility;

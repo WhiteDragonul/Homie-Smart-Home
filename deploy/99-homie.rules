@@ -1,0 +1,7 @@
+# Fixed name for the Arduino Mega, so a re-enumeration (ttyACM0 -> ttyACM1) does not break the hub.
+# Install: sudo cp deploy/99-homie.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+# Then run the hub with HOMIE_SERIAL=/dev/homie-arduino. Check your board with: udevadm info -a -n /dev/ttyACM0 | grep -E 'idVendor|idProduct|serial'
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", SYMLINK+="homie-arduino"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0010", SYMLINK+="homie-arduino"
+# Clones with a CH340 chip:
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="homie-arduino"

@@ -1,0 +1,15 @@
+# Hub as a systemd user service. Installed by deploy/install.sh. Settings and secrets: ~/.config/homie.env (chmod 600).
+[Unit]
+Description=Homie hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/Homie-Smart-Home/hub
+EnvironmentFile=%h/.config/homie.env
+ExecStart=%h/Homie-Smart-Home/hub/.venv/bin/homie-hub
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
