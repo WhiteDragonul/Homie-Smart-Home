@@ -370,8 +370,8 @@ class Auth:
         resets = self.cards("reset") if u else []
         doors = self.cards("door") if u else []
         self.hub.state["auth"] = {
-            "configured": u is not None, "name": u[2] if u else None,
-            "cards": [mask(c) for c in doors], "reset_card": bool(resets),
+            "configured": u is not None, "name": u[2] if u else None, "email": u[1] if u else None,
+            "cards": [{"uid": mask(c), "role": "door"} for c in doors], "reset_card": bool(resets),
             "complete": bool(u and doors and resets),
             "enroll": {"role": self._enroll[0], "left_s": max(0, int(self._enroll[1] - time.monotonic()))} if self._enroll else None,
         }

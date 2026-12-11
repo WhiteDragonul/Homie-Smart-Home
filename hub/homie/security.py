@@ -52,7 +52,7 @@ class Security:
         s["away"] = {"active": False, "until": None, "pet_min": 18, "pet_max": 28, **self.store.get("away", {})}
         s["vacation"] = {"on": False, "until": None, "presence": True, "light": None, **self.store.get("vacation", {})}
         s["intercom"] = {"ringing": None, "history": [], "names": {}}
-        s["ids"] = {"blocked": 0, "events": []}
+        s["ids"] = {"blocked": 0, "events": [], "counts": {}}   # counts: per kind since boot
         self.store.schema("CREATE TABLE IF NOT EXISTS card_names (uid TEXT PRIMARY KEY, name TEXT)")
         self._names = dict(self.store.all("SELECT uid, name FROM card_names"))
         self._last_denied: str | None = None
@@ -68,7 +68,7 @@ class Security:
         for cmd, fn in {"alarm.set": self._alarm_set, "alarm.intruder": self._intruder,
                         "away.start": self._away_start, "away.stop": lambda a: self._away_stop("app"),
                         "away.config": self._away_config, "vacation.start": self._vacation_start,
-                        "vacation.stop": lambda a: self._vacation_stop("app"),
+                        "vacation.stop": lambda a: self._vacation_stop("app"), "vacation.presence": self._vacation_presence,
                         "intercom.ring": self._cmd_ring, "intercom.open": self._open, "intercom.reject": self._reject,
                         "card.name": self._card_name}.items():
             hub.handle(cmd, fn)
@@ -226,6 +226,13 @@ class Security:
         self._save_vacation()
         self.hub.log("vacation", f"Vacation until {until or '-'}")
 
+    def _vacation_presence(self, args):
+        if not isinstance(args.get("on"), bool):
+            return {"ok": False, "err": "bad_args"}
+        self.hub.state["vacation"]["presence"] = args["on"]
+        self._save_vacation()
+        self.hub.changed()
+
     def _vacation_stop(self, why: str):
         v = self.hub.state["vacation"]
         if not v["on"]:
@@ -322,6 +329,7 @@ class Security:
     def _event(self, kind: str, level: str = "critical", key: str = "ids", alert: bool = True, **params):
         ids = self.hub.state["ids"]
         ids["events"].insert(0, {"ts": time.time(), "kind": kind, "text": self.hub.t(f"ids_{kind}", **params)})
+        ids["counts"][kind] = ids["counts"].get(kind, 0) + 1
         del ids["events"][20:]
         if alert:
             self.hub.alert(f"ids_{kind}", level, key=key, **params)

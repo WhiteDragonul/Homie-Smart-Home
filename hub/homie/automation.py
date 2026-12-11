@@ -21,6 +21,8 @@ HHMM = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 COOLDOWN_S = 60
 MAX_RULES = 100
 PROFILES = ("", "mobility", "vision", "senior")
+ASSIST = {"profile": "", "voice": True, "temp_max": 30, "gas_max": 420}
+LIMITS = {"temp_max": (20, 45), "gas_max": (100, 1000)}
 DARK = ("20:00", "07:00")
 
 DEFAULT_RULES = [
@@ -96,7 +98,7 @@ class Automation:
             rules = [clean_rule(r) for r in DEFAULT_RULES]
             self.store.put("rules", rules)
         hub.state["rules"] = {"list": rules, "proposal": None}
-        hub.state["assist"] = {"profile": self.store.get("assist_profile", ""), "dark": False}
+        hub.state["assist"] = {**ASSIST, **self.store.get("assist", {}), "dark": False}
         hub.state["adaptive"] = {"suggestion": None}
         self._fired: dict[str, float] = {}
         self._dismissed = self.store.get("adaptive_dismissed")
@@ -239,6 +241,13 @@ class Automation:
             self._trigger("temp_below", t)
         if isinstance(h, (int, float)):
             self._trigger("humidity_above", h)
+        if isinstance(t, (int, float)):
+            limit = self.hub.state["assist"]["temp_max"]
+            hot = t >= limit or (self._last_levels.get("hot") == "yes" and t > limit - 1)
+            if hot and self._last_levels.get("hot") != "yes":
+                asyncio.ensure_future(self.hub.command("device.set", {"device": "ac_mode", "value": "cool"}))
+                self.hub.note("did_ac_cool", "why_temp_max", t=f"{t:.0f}", max=limit)
+            self._last_levels["hot"] = "yes" if hot else "no"
         level = self.hub.state["climate"]["temp_level"]
         if self.hub.state["assist"]["profile"] == "vision" and level != self._last_levels.get("temp", "ok") and level != "ok":
             self.hub.say(self.hub.t("say_temp", t=t))
@@ -260,10 +269,25 @@ class Automation:
             self.hub.note("did_light", "why_card_mobility", room=self.hub.t("room_hallway"))
 
     def _assist_set(self, args):
-        if args.get("profile") not in PROFILES:
+        a, new = self.hub.state["assist"], {}
+        if "profile" in args:
+            if args["profile"] not in PROFILES:
+                return {"ok": False, "err": "bad_args"}
+            new["profile"] = args["profile"]
+        if "voice" in args:
+            if not isinstance(args["voice"], bool):
+                return {"ok": False, "err": "bad_args"}
+            new["voice"] = args["voice"]
+        for k, (lo, hi) in LIMITS.items():
+            if k in args:
+                v = args[k]
+                if not (isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi):
+                    return {"ok": False, "err": "bad_args"}
+                new[k] = round(v)
+        if not new:
             return {"ok": False, "err": "bad_args"}
-        self.hub.state["assist"]["profile"] = args["profile"]
-        self.store.put("assist_profile", args["profile"])
+        a.update(new)
+        self.store.put("assist", {k: a[k] for k in ASSIST})
         self.hub.changed()
 
     # --- adaptive: "You usually wake up at 7:10. Start Morning at 7:00?" Nothing changes without a yes. ---

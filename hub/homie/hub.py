@@ -26,6 +26,7 @@ ARDUINO_RX_STEP = 1024        # RX_SAVE_STEP in firmware/homie/link.cpp
 REPLY_TIMEOUT_S = 2.0
 HEARTBEAT_TIMEOUT_S = 10.0
 DECISIONS_KEPT = 60
+AUDIT_SHOWN = 30   # newest audit lines on the screen (Settings > History)
 # Commands whose arguments are private (health, chat, profile): the audit log keeps that they happened, not what.
 PRIVATE = ("med.", "appt.", "homie.", "profile.", "care.")
 _source: ContextVar[str] = ContextVar("source", default="hub")
@@ -120,8 +121,13 @@ class Hub:
 
     def log(self, kind: str, line: str, ok: bool = True, source: str = "hub"):
         """Audit log: append only, nothing in the UI can edit it. Never a password, code, token or full card number."""
+        row = {"ts": time.time(), "kind": kind, "text": line[:300], "source": source, "ok": ok}
         self.store.run("INSERT INTO audit (ts, kind, text, source, ok) VALUES (?, ?, ?, ?, ?)",
-                       (time.time(), kind, line[:300], source, int(ok)))
+                       (row["ts"], kind, row["text"], source, int(ok)))
+        recent = self.state.setdefault("audit", {"recent": []})["recent"]
+        recent.insert(0, row)
+        del recent[AUDIT_SHOWN:]
+        self.changed()
 
     def note(self, action: str, why: str, **params):
         """A decision the house took on its own (sensor -> rule -> action), shown with its reason and spoken."""

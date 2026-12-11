@@ -140,6 +140,7 @@ class Homie:
         self.tts_dir = hub.store.dir / "tts"
         hub.state["homie"] = {"history": [], "busy": False, "llm": False}
         hub.handle("homie.ask", self._ask)
+        hub.handle("voice.test", lambda a: hub.say(hub.t("say_test")))
         hub.handle("homie.clear", self._clear)
         hub.on("_started", lambda _: asyncio.ensure_future(self._check_llm()))
 

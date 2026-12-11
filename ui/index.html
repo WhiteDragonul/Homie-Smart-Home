@@ -1,18 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro" translate="no">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Homie</title>
-<link rel="icon" href="img/logo-32.png">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="google" content="notranslate">
+  <title>Homie</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="img/logo-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="img/logo-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
-<body>
-<main id="auth" hidden></main>
-<div id="app" hidden><div id="view"></div></div>
-<div id="banner" role="status" aria-live="polite"></div>
-<div id="overlay"></div>
-<div id="toast" role="status"></div>
+<body class="hp">
+  <div id="alert-blur"></div>
+  <div id="alerts"></div>
+  <main id="home"><div id="tiles"></div></main>
+  <div id="editbar" hidden></div>
+  <section id="app" hidden>
+    <div id="app-content">
+      <div id="app-top"><button id="app-close" class="round" title="Back"></button><div id="app-head"></div></div>
+      <div id="app-body"></div>
+    </div>
+    <div class="home-bar" title="Back"></div>
+  </section>
+  <div id="sheet" hidden><div class="sheet-box"></div></div>
+  <div id="lock" hidden></div>
+  <div id="intercom" hidden></div>
+  <div id="med" hidden></div>
+  <div id="asking" hidden></div>
+  <div id="deck" hidden></div>
+  <div id="gasalarm" hidden></div>
+  <div id="emergency" hidden></div>
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>

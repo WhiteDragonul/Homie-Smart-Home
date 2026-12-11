@@ -54,7 +54,8 @@ class Safety:
         if isinstance(m.get("alarm"), bool):
             alarm = m["alarm"] and not fault
         else:
-            alarm = not fault and isinstance(level, (int, float)) and (level >= GAS_ON or (was and level >= GAS_OFF))
+            on = self.hub.state.get("assist", {}).get("gas_max", GAS_ON)
+            alarm = not fault and isinstance(level, (int, float)) and (level >= on or (was and level >= on - (GAS_ON - GAS_OFF)))
         if fault and not g["fault"]:
             self.hub.alert("gas_fault", "critical", key="gas_fault")
             self.hub.log("security", f"Gas sensor impossible value ({level})", ok=False)

@@ -22,6 +22,7 @@ EXTRA = {"living": ["tv", "music", "ac"], "kitchen": ["coffee", "hood"], "bedroo
 SWITCHES = ("tv", "hood", "lamps", "nightlight", "mirror", "towel")
 MUSIC = ("radio", "jazz", "nature")
 AC_MODES = ("heat", "cool", "fan")
+HVAC = ("heat", "cool", "auto", "off")   # thermostat mode (Climate app)
 COFFEE_S = 30
 WARM = "#ffd6a0"
 COLOR_RE = re.compile(r"#[0-9a-fA-F]{6}")
@@ -147,7 +148,7 @@ class House:
                       "where": None, "pir_room": PIR_ROOM}
         s["devices"] = {"lights": {r: {"on": False, "brightness": 100, "color": WARM} for r in ROOMS},
                         "curtains": {r: 0 for r in WINDOWS}, "music": None, "coffee": "off",
-                        "ac": {"on": False, "mode": "heat", "target": 21}, **{d: False for d in SWITCHES}}
+                        "ac": {"on": False, "mode": "heat", "target": 21}, "hvac": "auto", "fan": 60, **{d: False for d in SWITCHES}}
         s["climate"] = {"temp_c": None, "humidity": None, "ts": None, "stale": False,
                         "temp_level": "ok", "hum_level": "ok", "history": []}
         s["scenes"] = {"list": [], "run": None, "active": None,
@@ -204,6 +205,10 @@ class House:
             d["ac"].update(mode=value, on=True)
         elif dev == "target" and _num(value):
             d["ac"]["target"] = max(16, min(28, round(value)))
+        elif dev == "hvac" and value in HVAC:
+            d["hvac"] = value
+        elif dev == "fan" and _num(value):
+            d["fan"] = max(0, min(100, round(value)))
         else:
             return {"ok": False, "err": "bad_args"}
         self._saving.pop(dev, None)

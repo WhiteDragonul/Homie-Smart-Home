@@ -121,6 +121,7 @@ TEXT: dict[str, tuple[str, str]] = {
     "wellbeing_night_door": ("The front door opened during the night.", "Ușa de la intrare s-a deschis noaptea."),
     "med_due": ("Time for {name} ({t}).", "E ora pentru {name} ({t})."),
     "med_missed": ("{name} from {t} was not taken.", "{name} de la {t} nu a fost luat."),
+    "say_test": ("Hi! This is the house's voice.", "Salut! Aceasta este vocea casei."),
     "say_med": ("Time for your medicine: {name}.", "E ora pentru medicament: {name}."),
     "appt_day_before": ("Tomorrow at {t}: {title}.", "Mâine la {t}: {title}."),
     "appt_soon": ("In one hour, at {t}: {title}.", "Într-o oră, la {t}: {title}."),
@@ -149,6 +150,7 @@ TEXT: dict[str, tuple[str, str]] = {
     "did_unlock_rescue": ("Unlocked the door for the rescue team", "Am descuiat ușa pentru echipajul de salvare"),
     "did_caregiver": ("Told the caregiver", "Am anunțat aparținătorul"),
     "did_light": ("Turned on the light in the {room}", "Am aprins lumina în {room}"),
+    "did_ac_cool": ("Turned on the air conditioning to cool", "Am pornit aerul condiționat pe răcire"),
     "did_curtains": ("Opened the curtains", "Am deschis draperiile"),
     "did_rule": ("Ran the rule “{name}”", "Am rulat regula „{name}”"),
 
@@ -167,6 +169,7 @@ TEXT: dict[str, tuple[str, str]] = {
     "why_gas": ("gas level {level}", "nivel gaz {level}"),
     "why_gas_air": ("gas detected, airing the house", "gaz detectat, aerisesc casa"),
     "why_dark_motion": ("movement in the dark", "mișcare pe întuneric"),
+    "why_temp_max": ("{t}°C, above the {max}°C limit", "{t}°C, peste pragul de {max}°C"),
     "why_sos": ("SOS was pressed", "s-a apăsat SOS"),
     "why_inactivity": ("no sign of life", "niciun semn de viață"),
     "why_medication": ("a critical medicine was missed", "un medicament critic a fost uitat"),
